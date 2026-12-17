@@ -35,7 +35,7 @@
 
 ## 5. Extension: tự động hóa ChatGPT
 
-- [ ] 5.1 Tạo `chatgpt-selectors.ts` và content script cho chatgpt.com: chờ ô nhập, chèn prompt, bấm gửi, chờ trả lời xong (không còn nút dừng và nội dung ổn định 2 giây, timeout 180 giây), đọc khối code cuối; kiểm tra thủ công với một prompt mẫu trên `?temporary-chat=true`
+- [x] 5.1 Tạo `chatgpt-selectors.ts` và content script cho chatgpt.com: chờ ô nhập, chèn prompt, bấm gửi, chờ trả lời xong (không còn nút dừng và nội dung ổn định 2 giây, timeout 180 giây), đọc khối code cuối; kiểm tra thủ công với một prompt mẫu trên `?temporary-chat=true`
 - [x] 5.2 Phát hiện các trạng thái `needs_user` (chưa đăng nhập, Cloudflare challenge, hết giới hạn) và lỗi selector, trả về mã lỗi rõ ràng; kiểm tra thủ công khi đăng xuất và bằng unit test cho hàm nhận diện văn bản
 - [x] 5.3 Viết hàm trong background: mở tab tạm thời (không active), chờ content script sẵn sàng, gửi prompt, nhận kết quả, đóng tab (kể cả khi lỗi); kiểm tra thủ công: tab được mở rồi đóng, kết quả trả về đúng
 
@@ -43,7 +43,7 @@
 
 - [x] 6.1 Viết bộ điều phối "Dịch": GET video, chọn danh sách chunk cần dịch (dịch mới, dịch tiếp, hoặc chuyển sang dịch lại khi `source_hash`/`total_chunks` khác), dịch tuần tự, validate, retry 3 lần có nghỉ, PUT ngay sau mỗi chunk, POST finish; kiểm tra bằng unit test với ChatGPT và API được mock (các scenario dịch tiếp, nguồn đổi, hết số lần thử)
 - [x] 6.2 Viết bộ điều phối "Dịch lại": DELETE chunks, init, dịch từ chunk 0; kiểm tra bằng unit test với mock: lỗi giữa chừng thì chỉ còn các chunk mới
-- [ ] 6.3 Giới hạn một lượt dịch tại một thời điểm (lưu trạng thái vào `chrome.storage.session`), keep-alive bằng `chrome.alarms`, phát sự kiện tiến độ về tab YouTube; kiểm tra bằng unit test từ chối lượt thứ hai, và kiểm tra thủ công tiến độ hiển thị đúng
+- [x] 6.3 Giới hạn một lượt dịch tại một thời điểm (lưu trạng thái vào `chrome.storage.session`), keep-alive bằng `chrome.alarms`, phát sự kiện tiến độ về tab YouTube; kiểm tra bằng unit test từ chối lượt thứ hai, và kiểm tra thủ công tiến độ hiển thị đúng
 - [ ] 6.4 Chạy thử end-to-end trên một video ngắn có phụ đề người làm và một video ASR dài khoảng 20 phút; kiểm tra bằng cách đối chiếu dữ liệu trên backend (đủ chunk, trạng thái `done`, mốc thời gian hợp lý), rồi ghi lại các tham số cần chỉnh vào design
 
 ## 7. Extension: giao diện và overlay trên YouTube
