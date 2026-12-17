@@ -1,0 +1,11 @@
+{
+  "wireMagic": "pb3",
+  "pens": [{}],
+  "events": [
+    { "tStartMs": 0, "dDurationMs": 1500, "segs": [{ "utf8": "\n" }] },
+    { "tStartMs": 1500, "dDurationMs": 2000, "segs": [{ "utf8": "Hello everyone," }] },
+    { "tStartMs": 3600, "dDurationMs": 2400, "segs": [{ "utf8": "welcome back\nto the channel." }] },
+    { "tStartMs": 6000, "dDurationMs": 1000, "segs": [{ "utf8": "   " }] },
+    { "tStartMs": 7000, "dDurationMs": 3000, "segs": [{ "utf8": "Today we " }, { "utf8": "talk about React." }] }
+  ]
+}

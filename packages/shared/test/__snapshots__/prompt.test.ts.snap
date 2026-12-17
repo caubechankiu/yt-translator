@@ -1,0 +1,75 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`buildPrompt > asr – chunk 0 kèm thời lượng mỗi dòng 1`] = `
+"Tiêu đề video: Learn React
+
+Dịch phụ đề video YouTube dưới đây từ tiếng Anh sang tiếng Việt.
+- Dịch tự nhiên, dễ hiểu như người Việt nói, phù hợp với ngữ cảnh của video.
+- Giữ nguyên tên riêng, tên sản phẩm và thuật ngữ chuyên ngành phổ biến.
+- Không thêm giải thích, ghi chú hay lời bình.
+- Đây là phụ đề tự động: các dòng là những mảnh câu bị cắt rời, không có dấu câu. Mỗi dòng có dạng \`[n] (thời lượng) văn bản\`.
+- Hãy gom các dòng liên tiếp thành câu hoàn chỉnh rồi dịch, trả về mỗi câu một dòng theo mẫu \`[a-b] bản dịch\` (a là số dòng đầu, b là số dòng cuối; nếu chỉ một dòng thì viết \`[a] bản dịch\`).
+- Các khoảng phải tăng dần, liền nhau (khoảng sau bắt đầu ngay sau khoảng trước), không chồng nhau và phủ hết mọi dòng cần dịch.
+- Mỗi câu gồm tối đa 5 dòng nguồn và tổng thời lượng tối đa 8 giây. Câu dài hơn thì tách thành nhiều câu.
+- Chỉ trả về các dòng kết quả theo mẫu, đặt tất cả trong MỘT khối code (\`\`\`), không viết gì bên ngoài khối code.
+
+CẦN DỊCH:
+[141] (2.3s) so what we're gonna
+[142] (1.7s) do today is basically"
+`;
+
+exports[`buildPrompt > asr – chunk k > 0 có ngữ cảnh theo khoảng 1`] = `
+"Tiêu đề video: Learn React
+
+Dịch phụ đề video YouTube dưới đây từ tiếng Anh sang tiếng Việt.
+- Dịch tự nhiên, dễ hiểu như người Việt nói, phù hợp với ngữ cảnh của video.
+- Giữ nguyên tên riêng, tên sản phẩm và thuật ngữ chuyên ngành phổ biến.
+- Không thêm giải thích, ghi chú hay lời bình.
+- Đây là phụ đề tự động: các dòng là những mảnh câu bị cắt rời, không có dấu câu. Mỗi dòng có dạng \`[n] (thời lượng) văn bản\`.
+- Hãy gom các dòng liên tiếp thành câu hoàn chỉnh rồi dịch, trả về mỗi câu một dòng theo mẫu \`[a-b] bản dịch\` (a là số dòng đầu, b là số dòng cuối; nếu chỉ một dòng thì viết \`[a] bản dịch\`).
+- Các khoảng phải tăng dần, liền nhau (khoảng sau bắt đầu ngay sau khoảng trước), không chồng nhau và phủ hết mọi dòng cần dịch.
+- Mỗi câu gồm tối đa 5 dòng nguồn và tổng thời lượng tối đa 8 giây. Câu dài hơn thì tách thành nhiều câu.
+- Chỉ trả về các dòng kết quả theo mẫu, đặt tất cả trong MỘT khối code (\`\`\`), không viết gì bên ngoài khối code.
+
+NGỮ CẢNH (KHÔNG DỊCH, chỉ để tham khảo, đã dịch ở phần trước):
+[136-140] okay so let us start => Được rồi, bắt đầu nhé.
+
+CẦN DỊCH:
+[141] (2.3s) so what we're gonna
+[142] (1.7s) do today is basically"
+`;
+
+exports[`buildPrompt > manual – chunk 0 (không có ngữ cảnh) 1`] = `
+"Tiêu đề video: Learn React
+
+Dịch phụ đề video YouTube dưới đây từ tiếng Anh sang tiếng Việt.
+- Dịch tự nhiên, dễ hiểu như người Việt nói, phù hợp với ngữ cảnh của video.
+- Giữ nguyên tên riêng, tên sản phẩm và thuật ngữ chuyên ngành phổ biến.
+- Không thêm giải thích, ghi chú hay lời bình.
+- Mỗi dòng cần dịch có dạng \`[n] văn bản\`. Dịch từng dòng 1:1, giữ nguyên số [n].
+- Trả về đúng một dòng \`[n] bản dịch\` cho mỗi dòng cần dịch, không bỏ sót, không gộp, không thêm dòng.
+- Chỉ trả về các dòng kết quả theo mẫu, đặt tất cả trong MỘT khối code (\`\`\`), không viết gì bên ngoài khối code.
+
+CẦN DỊCH:
+[141] so what we're gonna
+[142] do today is basically"
+`;
+
+exports[`buildPrompt > manual – chunk k > 0 (có ngữ cảnh) 1`] = `
+"Tiêu đề video: Learn React
+
+Dịch phụ đề video YouTube dưới đây từ tiếng Anh sang tiếng Việt.
+- Dịch tự nhiên, dễ hiểu như người Việt nói, phù hợp với ngữ cảnh của video.
+- Giữ nguyên tên riêng, tên sản phẩm và thuật ngữ chuyên ngành phổ biến.
+- Không thêm giải thích, ghi chú hay lời bình.
+- Mỗi dòng cần dịch có dạng \`[n] văn bản\`. Dịch từng dòng 1:1, giữ nguyên số [n].
+- Trả về đúng một dòng \`[n] bản dịch\` cho mỗi dòng cần dịch, không bỏ sót, không gộp, không thêm dòng.
+- Chỉ trả về các dòng kết quả theo mẫu, đặt tất cả trong MỘT khối code (\`\`\`), không viết gì bên ngoài khối code.
+
+NGỮ CẢNH (KHÔNG DỊCH, chỉ để tham khảo, đã dịch ở phần trước):
+[140] Hi there. => Xin chào.
+
+CẦN DỊCH:
+[141] so what we're gonna
+[142] do today is basically"
+`;

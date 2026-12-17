@@ -87,7 +87,7 @@ CẦN DỊCH:
 ```
 
 - `manual`: yêu cầu trả về `[n] <bản dịch>` cho mỗi n.
-- `asr`: yêu cầu gom các dòng liên tiếp thành câu và trả về `[a-b] <bản dịch>`. Ràng buộc: các khoảng phải liền nhau và phủ hết, mỗi câu tối đa 5 dòng nguồn và tối đa 8 giây. Mỗi dòng nguồn trong prompt ASR có kèm thời lượng (giây), để model không gộp vượt quá giới hạn.
+- `asr`: yêu cầu gom các dòng liên tiếp thành câu và trả về `[a-b] <bản dịch>`. Ràng buộc: các khoảng phải liền nhau và phủ hết, mỗi câu tối đa 5 dòng nguồn và tối đa 8 giây. Mỗi dòng nguồn trong prompt ASR có kèm thời lượng (giây), để model không gộp vượt quá giới hạn. Khi model vẫn gộp quá giới hạn, hệ thống tự tách khoảng đó thành các dòng nhỏ hơn (chia câu dịch theo từ, tỉ lệ với độ dài văn bản nguồn, ưu tiên cắt sau dấu câu) thay vì loại cả chunk. Lý do: khi chạy thử thật, ChatGPT thường xuyên vượt giới hạn 8 giây, khiến chunk thất bại cả 3 lần thử.
 - Yêu cầu model trả về trong một khối code để khi đọc từ DOM không bị markdown làm biến dạng. Bộ parse đọc `innerText` của khối code cuối cùng trong câu trả lời. Nếu không có khối code thì đọc toàn bộ câu trả lời.
 - Bộ parse dùng regex theo từng dòng: `^\[(\d+)(?:-(\d+))?\]\s*(.+)$`. Dòng không khớp mẫu thì bỏ qua. Bộ validate kiểm tra theo spec `chatgpt-translation`. Kết quả không hợp lệ thì retry.
 - Phương án đã cân nhắc: yêu cầu trả về JSON. Không chọn vì model hay làm hỏng JSON khi văn bản có dấu ngoặc kép, và JSON dài hơn nên dễ chạm giới hạn độ dài câu trả lời.

@@ -1,0 +1,46 @@
+:root { color-scheme: dark; --bg: #0f0f0f; --fg: #f1f1f1; --muted: #aaa; --accent: #c00; --card: #1d1d1d; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45 system-ui, -apple-system, Roboto, sans-serif; }
+a { color: inherit; }
+button { font: inherit; background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 9px 16px; cursor: pointer; }
+button:disabled { opacity: .5; }
+input { font: inherit; color: inherit; background: var(--card); border: 1px solid #333; border-radius: 8px; padding: 10px 12px; width: 100%; }
+.page { max-width: 960px; margin: 0 auto; padding: max(12px, env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom)); }
+.page.narrow { max-width: 420px; padding-top: 15vh; }
+.top h1 { font-size: 22px; margin: 6px 0 12px; }
+.muted { color: var(--muted); }
+.error { color: #ff6b6b; }
+.key-form { display: grid; gap: 10px; }
+.open-link { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 12px; }
+.open-link .error { grid-column: 1 / -1; margin: 0; }
+.search { margin-bottom: 12px; }
+.videos { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.video { display: block; text-decoration: none; background: var(--card); border-radius: 10px; overflow: hidden; }
+.video img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #000; }
+.video .meta { padding: 8px 10px 10px; }
+.video .title { font-size: 15px; margin: 0 0 4px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.channel { color: var(--muted); margin: 0; font-size: 13px; }
+.badge { display: inline-block; margin-top: 6px; font-size: 12px; background: #5a4300; color: #ffd666; border-radius: 4px; padding: 1px 6px; }
+.back { margin: 4px 0 10px; }
+.watch-title { font-size: 18px; margin: 12px 0 4px; }
+
+/* Trình xem */
+.viewer { position: relative; background: #000; border-radius: 10px; overflow: hidden; }
+.viewer .frame { position: relative; width: 100%; aspect-ratio: 16 / 9; }
+.viewer .player, .viewer .player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.viewer .subtitle {
+  position: absolute; left: 4%; right: 4%; bottom: 9%; text-align: center; pointer-events: none; z-index: 2;
+  font-size: clamp(14px, 3.6cqw, 40px);
+}
+.viewer { container-type: inline-size; }
+.viewer .subtitle span {
+  display: inline-block; background: rgba(0, 0, 0, .72); color: #fff; padding: .1em .45em; border-radius: 4px;
+  line-height: 1.35; font-weight: 500; white-space: pre-wrap;
+}
+.fs-btn { position: absolute; top: 8px; right: 8px; z-index: 3; padding: 4px 10px; background: rgba(0,0,0,.55); font-size: 18px; }
+.player-error { position: absolute; inset: 0; z-index: 4; display: grid; place-content: center; text-align: center; gap: 8px; background: rgba(0,0,0,.85); padding: 16px; }
+
+/* Chế độ toàn màn hình của PWA: container fixed, video lấp đầy theo tỉ lệ 16:9. */
+.viewer.fs { position: fixed; inset: 0; z-index: 1000; border-radius: 0; display: grid; place-items: center; }
+.viewer.fs .frame { width: min(100vw, 100dvh * 16 / 9); height: auto; }
+.viewer.fs .fs-btn { top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); }

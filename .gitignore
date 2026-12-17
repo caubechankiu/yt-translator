@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.next/
+.output/
+.wxt/
+*.tsbuildinfo
+next-env.d.ts
+coverage/
+.DS_Store
+
+# Bí mật
+.env
+.env.*
+!.env.example
+.vercel

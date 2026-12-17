@@ -1,0 +1,97 @@
+import { findCueIndex, sortCues, type Cue } from '@yt/shared';
+
+const CSS = `
+:host { all: initial; }
+.wrap {
+  position: absolute; left: 0; right: 0; bottom: 11%;
+  display: flex; justify-content: center; pointer-events: none;
+  z-index: 60; padding: 0 5%;
+}
+.text {
+  display: none; max-width: 90%;
+  font-family: "YouTube Noto", Roboto, Arial, sans-serif; font-weight: 500;
+  line-height: 1.35; text-align: center; white-space: pre-wrap; color: #fff;
+  background: rgba(8, 8, 8, 0.75); border-radius: 4px; padding: 0.15em 0.45em;
+  text-shadow: 0 0 2px rgba(0,0,0,.6);
+}
+.text.on { display: inline-block; }
+`;
+
+/** Overlay phụ đề tiếng Việt gắn vào #movie_player (nằm trong player nên vẫn hiện khi toàn màn hình). */
+export class Overlay {
+  private host: HTMLDivElement | null = null;
+  private textEl: HTMLDivElement | null = null;
+  private player: HTMLElement | null = null;
+  private cues: Cue[] = [];
+  private enabled = true;
+  private lastIdx = -2;
+  private raf = 0;
+  private ro: ResizeObserver | null = null;
+
+  attach(player: HTMLElement) {
+    if (this.player === player && this.host?.isConnected) return;
+    this.detach();
+    this.player = player;
+    this.host = document.createElement('div');
+    this.host.id = 'yt-vi-overlay';
+    Object.assign(this.host.style, { position: 'absolute', inset: '0', pointerEvents: 'none', zIndex: '60' });
+    const root = this.host.attachShadow({ mode: 'open' });
+    root.innerHTML = `<style>${CSS}</style><div class="wrap"><div class="text"></div></div>`;
+    this.textEl = root.querySelector('.text');
+    player.appendChild(this.host);
+    this.ro = new ResizeObserver(() => this.resize());
+    this.ro.observe(player);
+    this.resize();
+    this.lastIdx = -2;
+    this.loop();
+  }
+
+  detach() {
+    cancelAnimationFrame(this.raf);
+    this.ro?.disconnect();
+    this.host?.remove();
+    this.host = this.textEl = this.player = null;
+    this.ro = null;
+  }
+
+  setCues(cues: Cue[]) {
+    this.cues = sortCues(cues);
+    this.lastIdx = -2;
+  }
+
+  /** Gộp thêm cues của chunk vừa lưu. */
+  addCues(cues: Cue[]) {
+    this.setCues([...this.cues, ...cues]);
+  }
+
+  get cueCount() {
+    return this.cues.length;
+  }
+
+  setEnabled(on: boolean) {
+    this.enabled = on;
+    this.lastIdx = -2;
+  }
+
+  private resize() {
+    if (!this.player || !this.host) return;
+    const h = this.player.clientHeight || 360;
+    this.host.style.fontSize = `${Math.max(14, Math.min(44, h * 0.042))}px`;
+  }
+
+  private loop = () => {
+    this.raf = requestAnimationFrame(this.loop);
+    if (!this.player || !this.textEl) return;
+    // Player có thể bị YouTube dựng lại: gắn lại host nếu bị gỡ.
+    if (!this.host!.isConnected) this.player.appendChild(this.host!);
+    const video = this.player.querySelector<HTMLVideoElement>('video');
+    // Khi đang chiếu quảng cáo, currentTime là của video quảng cáo: không hiện phụ đề.
+    const ad = this.player.classList.contains('ad-showing');
+    const idx = this.enabled && video && !ad ? findCueIndex(this.cues, video.currentTime * 1000) : -1;
+    if (idx === this.lastIdx) return;
+    this.lastIdx = idx;
+    const cue = idx >= 0 ? this.cues[idx]! : null;
+    this.textEl.textContent = cue?.text ?? '';
+    this.textEl.classList.toggle('on', !!cue);
+  };
+}

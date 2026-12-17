@@ -67,7 +67,8 @@ Với nguồn loại `asr`, câu trả lời SHALL gồm các mục `[a-b] <văn
 
 #### Scenario: Câu quá dài
 - **WHEN** một khoảng vượt giới hạn số dòng nguồn hoặc thời lượng tối đa cho một câu
-- **THEN** kết quả bị coi là không hợp lệ
+- **THEN** hệ thống MUST tự tách khoảng đó thành nhiều dòng tiếng Việt, mỗi dòng không vượt giới hạn, bằng cách chia câu dịch theo từ, tỉ lệ với độ dài văn bản nguồn và ưu tiên cắt sau dấu câu
+- **AND** kết quả không bị coi là không hợp lệ chỉ vì lý do này
 
 ### Requirement: Retry khi kết quả không hợp lệ
 Hệ thống SHALL thử dịch lại một chunk trong một cuộc trò chuyện tạm thời mới khi kết quả không hợp lệ, hoặc khi thao tác ChatGPT thất bại (hết thời gian chờ, không tìm thấy ô nhập, bị giới hạn). Số lần thử MUST có giới hạn. Hết số lần thử thì hệ thống MUST dừng toàn bộ lượt dịch và báo lỗi kèm số thứ tự chunk.
