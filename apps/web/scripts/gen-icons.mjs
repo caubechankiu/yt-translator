@@ -1,73 +1,79 @@
-// Sinh icon PNG cho PWA (không cần thư viện ngoài): nền đỏ bo góc, nút play trắng, hai vạch phụ đề.
-// Dùng: node scripts/gen-icons.mjs
-import { writeFileSync } from 'node:fs';
-import { deflateSync } from 'node:zlib';
+// Sinh icon cho web (PWA, favicon) và extension từ một nguồn SVG duy nhất.
+// Thiết kế: nền đỏ gradient bo góc, nút play trắng, ngôi sao vàng (gợi cờ Việt Nam)
+// và hai dải phụ đề (trắng = gốc, vàng = bản dịch).
+// Dùng: node scripts/gen-icons.mjs  (render bằng sharp — dependency có sẵn của next)
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 
-const crcTable = Array.from({ length: 256 }, (_, n) => {
-  let c = n;
-  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-  return c >>> 0;
-});
-const crc32 = (buf) => {
-  let c = 0xffffffff;
-  for (const b of buf) c = crcTable[(c ^ b) & 0xff] ^ (c >>> 8);
-  return (c ^ 0xffffffff) >>> 0;
-};
-const chunk = (type, data) => {
-  const len = Buffer.alloc(4);
-  len.writeUInt32BE(data.length);
-  const td = Buffer.concat([Buffer.from(type), data]);
-  const crc = Buffer.alloc(4);
-  crc.writeUInt32BE(crc32(td));
-  return Buffer.concat([len, td, crc]);
-};
+const require = createRequire(createRequire(import.meta.url).resolve('next/package.json'));
+const sharp = require('sharp');
 
-function png(size, { maskable }) {
-  const px = Buffer.alloc(size * size * 4);
-  const s = size / 512;
-  const radius = maskable ? 0 : 96 * s;
-  const inRoundRect = (x, y) => {
-    const r = radius;
-    const cx = x < r ? r : x > size - r ? size - r : x;
-    const cy = y < r ? r : y > size - r ? size - r : y;
-    return (x - cx) ** 2 + (y - cy) ** 2 <= r * r;
-  };
-  // Vùng an toàn của icon maskable: nội dung thu nhỏ 80%.
-  const k = maskable ? 0.8 : 1;
-  const off = (size * (1 - k)) / 2;
-  const tri = [[200, 120], [200, 290], [340, 205]].map(([x, y]) => [off + x * s * k, off + y * s * k]);
-  const bars = [[120, 340, 392, 372], [170, 396, 342, 428]].map((b) => b.map((v) => off + v * s * k));
-  const inTri = (x, y) => {
-    const [[x1, y1], [x2, y2], [x3, y3]] = tri;
-    const d = (ax, ay, bx, by, cx, cy) => (ax - cx) * (by - cy) - (bx - cx) * (ay - cy);
-    const d1 = d(x, y, x1, y1, x2, y2), d2 = d(x, y, x2, y2, x3, y3), d3 = d(x, y, x3, y3, x1, y1);
-    return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
-  };
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const i = (y * size + x) * 4;
-      if (!inRoundRect(x + 0.5, y + 0.5)) continue;
-      const white = inTri(x + 0.5, y + 0.5) || bars.some(([a, b, c, d]) => x >= a && x < c && y >= b && y < d);
-      px.set(white ? [255, 255, 255, 255] : [204, 0, 0, 255], i);
-    }
-  }
-  const raw = Buffer.alloc((size * 4 + 1) * size);
-  for (let y = 0; y < size; y++) px.copy(raw, y * (size * 4 + 1) + 1, y * size * 4, (y + 1) * size * 4);
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(size, 0);
-  ihdr.writeUInt32BE(size, 4);
-  ihdr.set([8, 6, 0, 0, 0], 8);
-  return Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    chunk('IHDR', ihdr),
-    chunk('IDAT', deflateSync(raw)),
-    chunk('IEND', Buffer.alloc(0)),
-  ]);
+/**
+ * @param {object} o
+ * @param {boolean} [o.maskable] full-bleed, nội dung thu vào vùng an toàn 80%
+ * @param {boolean} [o.small]    bản đơn giản cho 16–32px: bỏ sao, nét dày hơn
+ */
+function svg({ maskable = false, small = false } = {}) {
+  const k = maskable ? 0.78 : 1;
+  const t = (256 * (1 - k)).toFixed(2);
+  const rx = maskable ? 0 : 112;
+  const content = small
+    ? `
+    <path d="M196 112 L196 292 Q196 312 214 302 L350 218 Q366 208 350 198 L214 114 Q196 104 196 112Z" fill="#fff"/>
+    <rect x="96" y="340" width="320" height="52" rx="26" fill="#fff"/>
+    <rect x="156" y="414" width="200" height="52" rx="26" fill="#ffd23f"/>`
+    : `
+    <circle cx="256" cy="206" r="122" fill="#000" opacity=".14"/>
+    <circle cx="256" cy="200" r="122" fill="#fff"/>
+    <path d="M226 142 L226 258 Q226 274 240 266 L328 210 Q340 200 328 190 L240 134 Q226 126 226 142Z" fill="url(#bg)"/>
+    <path d="M410 70 l11.8 24 26.4 3.8 -19.1 18.6 4.5 26.3 -23.6 -12.4 -23.6 12.4 4.5 -26.3 -19.1 -18.6 26.4 -3.8z" fill="#ffd23f"/>
+    <rect x="104" y="356" width="304" height="36" rx="18" fill="#fff" opacity=".95"/>
+    <rect x="152" y="412" width="208" height="36" rx="18" fill="#ffd23f"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff4545"/>
+      <stop offset="1" stop-color="#b3001b"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".18"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="${rx}" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="${rx}" fill="url(#gloss)"/>
+  <g transform="translate(${t} ${t}) scale(${k})">${content}
+  </g>
+</svg>
+`;
 }
 
-const out = new URL('../public/', import.meta.url);
-writeFileSync(new URL('icon-192.png', out), png(192, { maskable: false }));
-writeFileSync(new URL('icon-512.png', out), png(512, { maskable: false }));
-writeFileSync(new URL('icon-maskable-512.png', out), png(512, { maskable: true }));
-writeFileSync(new URL('apple-touch-icon.png', out), png(180, { maskable: true }));
-console.log('đã sinh icon trong public/');
+const render = (source, size) => sharp(Buffer.from(source), { density: 72 * Math.max(1, size / 512) * 4 })
+  .resize(size, size)
+  .png({ compressionLevel: 9 })
+  .toBuffer();
+
+const root = new URL('../../', import.meta.url);
+const web = new URL('web/public/', root);
+const ext = new URL('extension/public/icon/', root);
+mkdirSync(ext, { recursive: true });
+
+const full = svg();
+const small = svg({ small: true });
+const maskable = svg({ maskable: true });
+
+writeFileSync(new URL('icon.svg', web), full);
+const jobs = [
+  [web, 'icon-192.png', full, 192],
+  [web, 'icon-512.png', full, 512],
+  [web, 'icon-maskable-512.png', maskable, 512],
+  [web, 'apple-touch-icon.png', maskable, 180],
+  [web, 'favicon-32.png', small, 32],
+  [ext, '16.png', small, 16],
+  [ext, '32.png', small, 32],
+  [ext, '48.png', full, 48],
+  [ext, '96.png', full, 96],
+  [ext, '128.png', full, 128],
+];
+for (const [dir, name, source, size] of jobs) writeFileSync(new URL(name, dir), await render(source, size));
+console.log('đã sinh icon cho apps/web/public và apps/extension/public/icon');

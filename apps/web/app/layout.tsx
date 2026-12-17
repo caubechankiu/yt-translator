@@ -8,7 +8,14 @@ export const metadata: Metadata = {
   description: 'Xem lại video YouTube với phụ đề tiếng Việt đã dịch',
   applicationName: 'Phụ đề Việt',
   appleWebApp: { capable: true, title: 'Phụ đề Việt', statusBarStyle: 'black-translucent' },
-  icons: { icon: '/icon-192.png', apple: '/apple-touch-icon.png' },
+  icons: {
+    icon: [
+      { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: '/favicon-32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+    ],
+    apple: '/apple-touch-icon.png',
+  },
 };
 
 export const viewport: Viewport = {

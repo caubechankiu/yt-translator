@@ -131,4 +131,4 @@ docker exec -i yt-pg psql -U postgres -d yt -c "create role yt_app login passwor
 DATABASE_URL=postgres://yt_app:pw@localhost:5432/yt pnpm migrate
 ```
 
-Icon PWA được sinh bằng `node scripts/gen-icons.mjs`.
+Icon PWA/favicon và icon extension (`apps/extension/public/icon/`) được sinh từ cùng một nguồn SVG bằng `node scripts/gen-icons.mjs`.
