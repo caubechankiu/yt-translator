@@ -6,7 +6,10 @@ const CSS = `
   position: absolute; left: 0; right: 0; bottom: 11%;
   display: flex; justify-content: center; pointer-events: none;
   z-index: 60; padding: 0 5%;
+  transition: bottom .2s ease;
 }
+/* Thanh điều khiển của YouTube đã ẩn: hạ phụ đề sát lề dưới như phụ đề gốc. */
+.wrap.low { bottom: 2.5%; }
 .text {
   display: none; max-width: 90%;
   font-family: "YouTube Noto", Roboto, Arial, sans-serif; font-weight: 500;
@@ -21,6 +24,7 @@ const CSS = `
 export class Overlay {
   private host: HTMLDivElement | null = null;
   private textEl: HTMLDivElement | null = null;
+  private wrapEl: HTMLDivElement | null = null;
   private player: HTMLElement | null = null;
   private cues: Cue[] = [];
   private enabled = true;
@@ -38,6 +42,7 @@ export class Overlay {
     const root = this.host.attachShadow({ mode: 'open' });
     root.innerHTML = `<style>${CSS}</style><div class="wrap"><div class="text"></div></div>`;
     this.textEl = root.querySelector('.text');
+    this.wrapEl = root.querySelector('.wrap');
     player.appendChild(this.host);
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(player);
@@ -50,7 +55,7 @@ export class Overlay {
     cancelAnimationFrame(this.raf);
     this.ro?.disconnect();
     this.host?.remove();
-    this.host = this.textEl = this.player = null;
+    this.host = this.textEl = this.wrapEl = this.player = null;
     this.ro = null;
   }
 
@@ -76,7 +81,7 @@ export class Overlay {
   private resize() {
     if (!this.player || !this.host) return;
     const h = this.player.clientHeight || 360;
-    this.host.style.fontSize = `${Math.max(14, Math.min(44, h * 0.042))}px`;
+    this.host.style.fontSize = `${Math.max(12, Math.min(36, h * 0.034))}px`;
   }
 
   private loop = () => {
@@ -87,6 +92,8 @@ export class Overlay {
     const video = this.player.querySelector<HTMLVideoElement>('video');
     // Khi đang chiếu quảng cáo, currentTime là của video quảng cáo: không hiện phụ đề.
     const ad = this.player.classList.contains('ad-showing');
+    // YouTube gắn class ytp-autohide lên player khi thanh điều khiển ẩn.
+    this.wrapEl?.classList.toggle('low', this.player.classList.contains('ytp-autohide'));
     const idx = this.enabled && video && !ad ? findCueIndex(this.cues, video.currentTime * 1000) : -1;
     if (idx === this.lastIdx) return;
     this.lastIdx = idx;

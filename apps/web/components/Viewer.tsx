@@ -5,6 +5,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { loadYouTubeApi, playerErrorMessage, type YTPlayer } from '@/lib/client/yt-iframe';
 
 const POLL_MS = 150;
+/** Thời gian YouTube tự ẩn thanh điều khiển sau lần tương tác cuối khi đang phát (xấp xỉ). */
+const CONTROLS_HIDE_MS = 3000;
+const PLAYING = 1;
 
 /** Trình phát IFrame + lớp phụ đề tiếng Việt + chế độ toàn màn hình của PWA. */
 export function Viewer({ videoId, cues }: { videoId: string; cues: Cue[] }) {
@@ -14,6 +17,22 @@ export function Viewer({ videoId, cues }: { videoId: string; cues: Cue[] }) {
   const [idx, setIdx] = useState(-1);
   const [error, setError] = useState<string | null>(null);
   const [fs, setFs] = useState(false);
+  // Không đọc được trạng thái thanh điều khiển trong iframe nên ước lượng: hạ phụ đề khi đoán là đã ẩn.
+  const [low, setLow] = useState(false);
+  const playingRef = useRef(false);
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  /** Có tương tác với player -> thanh điều khiển hiện; đang phát thì sau CONTROLS_HIDE_MS sẽ ẩn lại. */
+  const wake = useCallback(() => {
+    setLow(false);
+    clearTimeout(hideTimer.current);
+    if (playingRef.current) hideTimer.current = setTimeout(() => setLow(true), CONTROLS_HIDE_MS);
+  }, []);
+
+  const hideNow = useCallback(() => {
+    clearTimeout(hideTimer.current);
+    if (playingRef.current) setLow(true);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -38,7 +57,9 @@ export function Viewer({ videoId, cues }: { videoId: string; cues: Cue[] }) {
           events: {
             onReady: (e) => e.target.unloadModule?.('captions'),
             onStateChange: (e) => {
-              if (e.data === 1) e.target.unloadModule?.('captions');
+              if (e.data === PLAYING) e.target.unloadModule?.('captions');
+              playingRef.current = e.data === PLAYING;
+              wake();
             },
             onError: (e) => setError(playerErrorMessage(e.data)),
           },
@@ -47,11 +68,24 @@ export function Viewer({ videoId, cues }: { videoId: string; cues: Cue[] }) {
       .catch((e: Error) => setError(e.message));
     return () => {
       cancelled = true;
+      clearTimeout(hideTimer.current);
       playerRef.current?.destroy();
       playerRef.current = null;
       mount.remove();
     };
-  }, [videoId]);
+  }, [videoId, wake]);
+
+  // Chạm/click vào iframe làm trang mất focus: coi là tương tác, rồi lấy lại focus để lần chạm sau vẫn bắt được.
+  useEffect(() => {
+    const onBlur = () => {
+      const active = document.activeElement;
+      if (!(active instanceof HTMLIFrameElement) || !mountRef.current?.contains(active)) return;
+      wake();
+      setTimeout(() => window.focus(), 0);
+    };
+    window.addEventListener('blur', onBlur);
+    return () => window.removeEventListener('blur', onBlur);
+  }, [wake]);
 
   // Poll thời gian hiện tại; tìm dòng bằng binary search.
   useEffect(() => {
@@ -103,9 +137,13 @@ export function Viewer({ videoId, cues }: { videoId: string; cues: Cue[] }) {
 
   return (
     <div ref={boxRef} className={fs ? 'viewer fs' : 'viewer'}>
-      <div className="frame">
+      <div
+        className="frame"
+        onPointerEnter={(e) => e.pointerType === 'mouse' && wake()}
+        onPointerLeave={(e) => e.pointerType === 'mouse' && hideNow()}
+      >
         <div ref={mountRef} className="player" />
-        <div className="subtitle" aria-live="off">
+        <div className={low ? 'subtitle low' : 'subtitle'} aria-live="off">
           {cue && <span>{cue.text}</span>}
         </div>
       </div>

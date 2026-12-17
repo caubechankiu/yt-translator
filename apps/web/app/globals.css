@@ -30,8 +30,11 @@ input { font: inherit; color: inherit; background: var(--card); border: 1px soli
 .viewer .player, .viewer .player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .viewer .subtitle {
   position: absolute; left: 4%; right: 4%; bottom: 9%; text-align: center; pointer-events: none; z-index: 2;
-  font-size: clamp(14px, 3.6cqw, 40px);
+  font-size: clamp(12px, 2.8cqw, 32px);
+  transition: bottom .2s ease;
 }
+/* Ước lượng thanh điều khiển YouTube đã ẩn: hạ phụ đề sát lề dưới. */
+.viewer .subtitle.low { bottom: 2.5%; }
 .viewer { container-type: inline-size; }
 .viewer .subtitle span {
   display: inline-block; background: rgba(0, 0, 0, .72); color: #fff; padding: .1em .45em; border-radius: 4px;
