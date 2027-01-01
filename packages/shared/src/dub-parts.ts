@@ -20,6 +20,9 @@ export function linesToWords(lines: readonly SourceLine[]): SourceWord[] {
   return words;
 }
 
+/** Bỏ ký hiệu đổi người nói `>>` của phụ đề: không đọc lên và không hiện ra. */
+export const stripSpeakerMarks = (text: string) => text.replace(/>>+\s*/g, '').trim();
+
 const ABBREVIATION_RE = /^(?:mr|mrs|ms|dr|prof|st|vs|etc|e\.g|i\.e)\.$/i;
 
 /** Từ này có kết thúc một câu không (`.`, `?`, `!`, kèm dấu đóng ngoặc nếu có). */

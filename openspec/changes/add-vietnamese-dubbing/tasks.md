@@ -28,7 +28,7 @@
 
 - [x] 4.1 Tạo project `uv` với phiên bản `vieneu` cố định và server có `/health`, `/voices`, xác thực API key. Xác nhận bằng test cho 401, và kiểm tra server chỉ nghe ở loopback.
 - [x] 4.2 Viết bước tính thời điểm đặt câu, tốc độ và kéo dài chỗ ngắt dưới dạng hàm thuần. Xác nhận bằng unit test cho mọi scenario về thời gian trong spec `speech-synthesis`, không cần nạp model.
-- [ ] 4.3 Nối VieNeu và ffmpeg để tạo file WebM Opus và `cues` cho một phần. Xác nhận bằng cách tạo một phần thật, kiểm tra độ dài file khớp với phần và nghe thử.
+- [x] 4.3 Nối VieNeu và ffmpeg để tạo file WebM Opus và `cues` cho một phần. Xác nhận bằng cách tạo một phần thật, kiểm tra độ dài file khớp với phần và nghe thử.
 - [x] 4.4 Viết hàng đợi `/synthesize`: đọc phần đang chờ, tải lên, bỏ kết quả lỗi thời, làm tiếp. Xác nhận bằng test với backend giả: gọi trùng, bị tắt giữa chừng, bị xóa giữa chừng.
 - [x] 4.5 Viết `apps/tts/README.md`: cài đặt, chạy, xử lý lỗi, ghi nhận giấy phép VieNeu-TTS. Xác nhận bằng cách làm theo trên một môi trường sạch.
 
@@ -42,7 +42,7 @@
 
 ## 6. Extension: phát lồng tiếng
 
-- [ ] 6.1 Viết trình phát trên YouTube: tải trước, đồng bộ, chỉnh và khôi phục tiếng gốc, quảng cáo, chuyển video. Xác nhận bằng unit test với video và audio giả, rồi kiểm tra trên một video thật.
+- [x] 6.1 Viết trình phát trên YouTube: tải trước, đồng bộ, chỉnh và khôi phục tiếng gốc, quảng cáo, chuyển video. Xác nhận bằng unit test với video và audio giả, rồi kiểm tra trên một video thật.
 - [x] 6.2 Cho overlay hiện lời lồng tiếng khi đang bật, thêm nút bật/tắt có ghi nhớ, và nhận phần mới trong lúc đang tạo. Xác nhận bằng unit test và kiểm tra cả toàn màn hình.
 
 ## 7. PWA: phát lồng tiếng
@@ -55,5 +55,5 @@
 
 - [ ] 8.1 Tạo lồng tiếng trọn vẹn cho một video `asr` và một video `manual` đã dịch. Ghi lại số lượt chat, tỉ lệ từ khớp, số phần phải dùng dự phòng, thời gian tạo giọng và dung lượng.
 - [ ] 8.2 Ngắt lượt tạo ở giữa lượt ghép, giữa lượt dịch và khi đang tạo giọng. Xác nhận bấm "Làm tiếp" không lặp lại bước đã lưu.
-- [ ] 8.3 Nghe trên Chrome và trên Android khi máy Mac đã tắt, cùng người dùng chốt mức tiếng gốc và các ngưỡng. Xác nhận bằng việc cập nhật hằng số và phần Open Questions trong `design.md`.
+- [x] 8.3 Nghe trên Chrome và trên Android khi máy Mac đã tắt, cùng người dùng chốt mức tiếng gốc và các ngưỡng. Xác nhận bằng việc cập nhật hằng số và phần Open Questions trong `design.md`.
 - [ ] 8.4 Chạy toàn bộ test, typecheck và build của workspace cùng test của `apps/tts`. Xác nhận tất cả đều đạt.

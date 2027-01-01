@@ -1,4 +1,4 @@
-import { endsSentence, wordRangeMs } from './dub-parts';
+import { endsSentence, stripSpeakerMarks, wordRangeMs } from './dub-parts';
 import type { DubPartPlan, SourceWord } from './dub-types';
 import { parseResponse } from './response';
 import type { Cue } from './types';
@@ -10,6 +10,8 @@ export const MERGE_MIN_MATCH = 0.9;
 export const MERGE_MIN_COVERAGE = 0.65;
 /** Số từ gốc liên tiếp (không tính từ đệm) tối đa được bỏ. */
 export const MERGE_MAX_DROPPED_RUN = 25;
+/** Câu không dò được mốc mà không dài quá số từ này thì gộp vào câu trước thay vì loại cả phần. */
+export const MERGE_MAX_UNPLACED_WORDS = 5;
 /** Dự phòng: đoạn dài hơn mức này thì cắt trước liên từ kế tiếp. */
 export const FALLBACK_SOFT_MS = 6_000;
 /** Dự phòng: đoạn dài hơn mức này thì cắt ở đầu dòng kế tiếp dù không có liên từ. */
@@ -146,7 +148,9 @@ export function parseMerge(
   plan: DubPartPlan,
   responseText: string,
 ): MergeResult {
-  const texts = parseResponse(responseText).map((e) => e.text);
+  const texts = parseResponse(responseText)
+    .map((e) => stripSpeakerMarks(e.text))
+    .filter(Boolean);
   if (texts.length === 0) return { ok: false, error: 'Không có câu nào theo mẫu [n]' };
 
   const src: string[] = [];
@@ -200,8 +204,15 @@ export function parseMerge(
   const sentences: { text: string; word: number }[] = [];
   for (let s = 0; s < texts.length; s++) {
     const word = first.get(s);
-    if (word === undefined) return { ok: false, error: `Câu [${s + 1}] không tìm được mốc thời gian`, stats };
     const prev = sentences[sentences.length - 1];
+    if (word === undefined) {
+      // Thường là lời chen ngang: ChatGPT nối liền câu bị ngắt rồi mới đặt lời chen ngang ra sau.
+      if (prev && tokenize(texts[s]!).length <= MERGE_MAX_UNPLACED_WORDS) {
+        prev.text += ` ${texts[s]}`;
+        continue;
+      }
+      return { ok: false, error: `Câu [${s + 1}] không tìm được mốc thời gian`, stats };
+    }
     if (prev && words[word]!.start_ms <= words[prev.word]!.start_ms) {
       return { ok: false, error: `Mốc thời gian của câu [${s + 1}] không tăng dần`, stats };
     }
@@ -217,7 +228,8 @@ export function fallbackMerge(words: readonly SourceWord[], from: number, plan: 
   const sentences: { text: string; word: number }[] = [];
   let start = from;
   const push = (to: number) => {
-    sentences.push({ text: words.slice(start, to).map((w) => w.text).join(' '), word: start });
+    const text = stripSpeakerMarks(words.slice(start, to).map((w) => w.text).join(' '));
+    if (text) sentences.push({ text, word: start });
     start = to;
   };
   for (let i = from + 1; i < plan.word_to; i++) {

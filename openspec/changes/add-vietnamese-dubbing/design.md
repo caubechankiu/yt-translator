@@ -45,6 +45,18 @@ Kết quả trên Chrome Android thật với YouTube IFrame Player (2027-01-01,
 
 Kết luận: dùng đúng phương án chính, `setVolume` ở mức 15%. Tắt hẳn tiếng gốc chỉ dùng cho thiết bị mà `setVolume` không có tác dụng.
 
+Kết quả video đầy đủ đầu tiên, `S3NO9K2mSmU`, nguồn `asr`, 5 phần (2027-01-01, task 8.1):
+
+| Chỉ số | Kết quả |
+|---|---|
+| Từ trả về khớp lời gốc, phần 1–4 | 98.8–100% |
+| Từ gốc được giữ, phần 1–4 | 93–97% |
+| Phần phải dùng dự phòng | 1/5 (phần 5, nhiều khả năng do lời chen ngang) |
+| Tạo giọng | 815 giây audio trong 214 giây (RTF 0.26) |
+| Dung lượng | 3.1 MB |
+| Khoảng lặng dài nhất | 7.5 giây |
+| Số lượt chat | Không ghi lại được; tối thiểu 10, cộng các lần thử lại ở phần 5 |
+
 ## Goals / Non-Goals
 
 **Goals:**
@@ -99,7 +111,7 @@ Phương án khác: dùng server OpenAI-compatible có sẵn của VieNeu và đ
 Chấp nhận khi:
 - Ít nhất 90% số từ trả về khớp lời gốc.
 - Ít nhất 65% số từ gốc (không tính từ đệm) được phủ, và không có đoạn nào bị bỏ liên tiếp quá 25 từ. Trong thử nghiệm, ChatGPT giữ 193/233 từ.
-- Mọi câu có mốc, tăng dần.
+- Mọi câu có mốc, tăng dần. Riêng câu tối đa 5 từ không dò được mốc thì gộp vào câu trước: đó thường là lời chen ngang mà ChatGPT đặt ra sau câu bị ngắt.
 
 **Dự phòng bằng code.** Sau 3 lần không hợp lệ, hoặc lỗi thao tác không thuộc loại `needs_user`, cắt tại dấu kết câu, rồi cắt thêm ở liên từ khi đoạn dài hơn 6 giây. Chất lượng kém hơn (xem bảng thử nghiệm) nhưng không làm dừng video.
 
@@ -219,4 +231,4 @@ Các video đã dịch dùng được ngay, không cần dịch lại. Rollback:
 
 ## Open Questions
 
-- Mức 15% của tiếng gốc và ngưỡng 1.5 giây có dễ nghe không. Chốt khi nghe với video thật; chỉ là đổi hằng số.
+Không còn. Mức 15% của tiếng gốc và ngưỡng 1.5 giây được giữ nguyên sau khi người dùng nghe video `S3NO9K2mSmU` trên Chrome và trên Android với service đã tắt (2027-01-01).

@@ -37,6 +37,10 @@ describe('parseScript', () => {
   it('chấp nhận mục vượt số ký tự tối đa', () => {
     expect(parseScript(S, answer([1, 2, 3, 4]) + `\n[5] ${'dài '.repeat(50)}`).ok).toBe(true);
   });
+  it('bỏ ký hiệu đổi người nói', () => {
+    const r = parseScript(S, `${answer([1, 2, 3, 4])}\n[5] Từng đọc. >> Đúng vậy.`);
+    expect(r.ok && r.script[4]!.text).toBe('Từng đọc. Đúng vậy.');
+  });
   it('đổi dấu ba chấm ở cuối thành dấu chấm', () => {
     const r = parseScript(S, `${answer([1, 2, 3])}\n[4] Rồi thì...\n[5] À…`);
     expect(r.ok && r.script.slice(3).map((c) => c.text)).toEqual(['Rồi thì.', 'À.']);

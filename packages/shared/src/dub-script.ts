@@ -1,3 +1,4 @@
+import { stripSpeakerMarks } from './dub-parts';
 import { parseResponse, validateManual } from './response';
 import type { Cue } from './types';
 
@@ -69,7 +70,7 @@ export function parseScript(sentences: readonly Cue[], responseText: string): Sc
     script: r.cues.map((c) => ({
       start_ms: c.start_ms,
       end_ms: c.end_ms,
-      text: c.text.replace(/\s*(?:\.{2,}|…)$/, '.'),
+      text: stripSpeakerMarks(c.text).replace(/\s*(?:\.{2,}|…)$/, '.'),
     })),
   };
 }

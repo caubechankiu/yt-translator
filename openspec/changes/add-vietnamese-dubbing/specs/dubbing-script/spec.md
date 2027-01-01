@@ -43,7 +43,15 @@ Hệ thống SHALL tự xác định thời điểm bắt đầu của mỗi câ
 - **THEN** thời điểm bắt đầu của câu nằm bên trong dòng đó, không phải ở đầu dòng
 
 ### Requirement: Kiểm tra kết quả ghép câu
-Kết quả ghép câu SHALL chỉ được chấp nhận khi: ít nhất 90% số từ trả về khớp với lời gốc, lời gốc không bị mất một phần đáng kể, và mọi câu đều có thời điểm bắt đầu tăng dần.
+Kết quả ghép câu SHALL chỉ được chấp nhận khi: ít nhất 90% số từ trả về khớp với lời gốc, lời gốc không bị mất một phần đáng kể, và mọi câu đều có thời điểm bắt đầu tăng dần. Một câu không quá 5 từ mà không đối chiếu được thời điểm bắt đầu SHALL được gộp vào câu ngay trước nó, thay vì làm cả kết quả không hợp lệ.
+
+#### Scenario: Lời chen ngang
+- **WHEN** lời gốc là "books you'd read / That's right. / as a kid" và ChatGPT trả về "…books you'd read as a kid." rồi đến "That's right."
+- **THEN** "That's right." được gộp vào câu trước và kết quả vẫn hợp lệ
+
+#### Scenario: Câu dài không có trong lời gốc
+- **WHEN** một câu dài hơn 5 từ không đối chiếu được với lời gốc
+- **THEN** kết quả bị coi là không hợp lệ
 
 #### Scenario: ChatGPT diễn đạt lại
 - **WHEN** chỉ 70% số từ trong kết quả khớp với lời gốc

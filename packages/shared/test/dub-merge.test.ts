@@ -68,15 +68,34 @@ describe('parseMerge', () => {
     const w = one('uh so um you know we uh um ship it');
     expect(parseMerge(w, 0, plan(w), '[1] So we ship it.')).toMatchObject({ ok: true, stats: { coverage: 1, droppedRun: 0 } });
   });
+  it('lời chen ngang bị đặt ra sau câu: gộp vào câu trước', () => {
+    const w = one("I started out by asking you about books you'd read >> That's right. >> as a kid. And I feel like telling the story to a literate teenager.");
+    const r = parseMerge(
+      w, 0, plan(w),
+      "[1] I started out by asking you about books you'd read as a kid.\n[2] That's right.\n[3] And I feel like telling the story to a literate teenager.",
+    );
+    expect(r.ok && r.part.sentences.map((s) => s.text)).toEqual([
+      "I started out by asking you about books you'd read as a kid. That's right.",
+      'And I feel like telling the story to a literate teenager.',
+    ]);
+  });
   it('từ chối câu không có mốc và câu trả lời rỗng', () => {
-    const t = Array.from({ length: 30 }, (_, i) => `w${i}`).join(' ');
+    const t = Array.from({ length: 80 }, (_, i) => `w${i}`).join(' ');
     const w = one(t);
-    expect(parseMerge(w, 0, plan(w), `[1] ${t}\n[2] Xyz.`)).toMatchObject({ ok: false, error: expect.stringContaining('[2]') });
+    expect(parseMerge(w, 0, plan(w), `[1] Xyz.\n[2] ${t}`)).toMatchObject({ ok: false, error: expect.stringContaining('[1]') });
+    expect(parseMerge(w, 0, plan(w), `[1] ${t}\n[2] Six words that are not there.`)).toMatchObject({ ok: false, error: expect.stringContaining('[2]') });
     expect(parseMerge(w, 0, plan(w), 'Xin lỗi')).toMatchObject({ ok: false });
   });
 });
 
 describe('fallbackMerge', () => {
+  it('bỏ ký hiệu đổi người nói, ở cả hai cách ghép', () => {
+    const w = one('>> Is it safe? >> No. >> Why not?');
+    const want = ['Is it safe?', 'No.', 'Why not?'];
+    expect(fallbackMerge(w, 0, plan(w)).sentences.map((s) => s.text)).toEqual(want);
+    const r = parseMerge(w, 0, plan(w), '[1] >> Is it safe?\n[2] >> No.\n[3] >> Why not?');
+    expect(r.ok && r.part.sentences.map((s) => s.text)).toEqual(want);
+  });
   it('tách câu dài 63 giây ở liên từ, không mất từ nào', () => {
     const p = fallbackMerge(words, 0, plan(words));
     expect(p.sentences.length).toBeGreaterThan(5);
