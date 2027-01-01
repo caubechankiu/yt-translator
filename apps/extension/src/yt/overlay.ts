@@ -1,4 +1,4 @@
-import { findCueIndex, sortCues, type Cue } from '@yt/shared';
+import { findCue, sortCues, type Cue } from '@yt/shared';
 
 const CSS = `
 :host { all: initial; }
@@ -28,7 +28,10 @@ export class Overlay {
   private player: HTMLElement | null = null;
   private cues: Cue[] = [];
   private enabled = true;
-  private lastIdx = -2;
+  /** Chữ đang hiện; `null` buộc vẽ lại. */
+  private lastText: string | null = null;
+  /** Trả về câu lồng tiếng cần hiện thay phụ đề thường, hoặc `null` khi lồng tiếng không hoạt động. */
+  dubDisplay: () => { cue: Cue | null } | null = () => null;
   private raf = 0;
   private ro: ResizeObserver | null = null;
 
@@ -47,7 +50,7 @@ export class Overlay {
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(player);
     this.resize();
-    this.lastIdx = -2;
+    this.lastText = null;
     this.loop();
   }
 
@@ -61,7 +64,7 @@ export class Overlay {
 
   setCues(cues: Cue[]) {
     this.cues = sortCues(cues);
-    this.lastIdx = -2;
+    this.lastText = null;
   }
 
   /** Gộp thêm cues của chunk vừa lưu. */
@@ -75,7 +78,7 @@ export class Overlay {
 
   setEnabled(on: boolean) {
     this.enabled = on;
-    this.lastIdx = -2;
+    this.lastText = null;
   }
 
   private resize() {
@@ -94,11 +97,15 @@ export class Overlay {
     const ad = this.player.classList.contains('ad-showing');
     // YouTube gắn class ytp-autohide lên player khi thanh điều khiển ẩn.
     this.wrapEl?.classList.toggle('low', this.player.classList.contains('ytp-autohide'));
-    const idx = this.enabled && video && !ad ? findCueIndex(this.cues, video.currentTime * 1000) : -1;
-    if (idx === this.lastIdx) return;
-    this.lastIdx = idx;
-    const cue = idx >= 0 ? this.cues[idx]! : null;
-    this.textEl.textContent = cue?.text ?? '';
-    this.textEl.classList.toggle('on', !!cue);
+    let cue: Cue | null = null;
+    if (this.enabled && video && !ad) {
+      const dub = this.dubDisplay();
+      cue = dub ? dub.cue : findCue(this.cues, video.currentTime * 1000);
+    }
+    const text = cue?.text ?? '';
+    if (text === this.lastText) return;
+    this.lastText = text;
+    this.textEl.textContent = text;
+    this.textEl.classList.toggle('on', text !== '');
   };
 }

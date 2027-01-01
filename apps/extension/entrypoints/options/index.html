@@ -30,6 +30,11 @@
         <option value="debug">Hiện tab để debug (giữ tab khi lỗi)</option>
       </select>
       <small>Hãy đăng nhập chatgpt.com trên trình duyệt này trước khi dịch.</small>
+      <label for="ttsUrl">URL service tạo giọng (trên máy này)</label>
+      <input id="ttsUrl" type="url" required />
+      <label for="voice">Giọng lồng tiếng</label>
+      <select id="voice"></select>
+      <small id="voiceNote"></small>
       <div class="row">
         <button type="submit">Lưu</button>
         <button type="button" id="test">Kiểm tra kết nối</button>

@@ -1,3 +1,4 @@
+import type { DubUiState } from './dub-ui';
 import type { UiState } from './ui-state';
 
 const CSS = `
@@ -22,6 +23,9 @@ export interface ControlsHandlers {
   onAction(action: 'translate' | 'retranslate'): void;
   onToggleOverlay(): void;
   onOpenOptions(): void;
+  onDubStart(mode: 'continue' | 'revoice'): void;
+  onDubToggle(): void;
+  onDubDelete(): void;
 }
 
 /** Thanh điều khiển (Shadow DOM) đặt dưới tiêu đề video. */
@@ -32,6 +36,7 @@ export class Controls {
   private optsBtn: HTMLButtonElement;
   private note: HTMLSpanElement;
   private err: HTMLSpanElement;
+  private dub: Record<'bar' | 'start' | 'toggle' | 'revoice' | 'delete' | 'note' | 'err', HTMLElement>;
   private action: 'translate' | 'retranslate' | null = null;
 
   constructor(h: ControlsHandlers) {
@@ -45,12 +50,29 @@ export class Controls {
         <span class="note"></span>
         <span class="err"></span>
         <button class="opts hidden">Cấu hình</button>
+      </div>
+      <div class="bar dub hidden">
+        <button class="primary dub-start"></button>
+        <button class="dub-toggle"></button>
+        <span class="note dub-note"></span>
+        <button class="dub-revoice"></button>
+        <button class="dub-delete">Xóa lồng tiếng</button>
+        <span class="err dub-err"></span>
       </div>`;
     this.actionBtn = root.querySelector('.action')!;
     this.toggleBtn = root.querySelector('.toggle')!;
     this.optsBtn = root.querySelector('.opts')!;
     this.note = root.querySelector('.note')!;
     this.err = root.querySelector('.err')!;
+    const el = (c: string) => root.querySelector<HTMLElement>(c)!;
+    this.dub = {
+      bar: el('.dub'), start: el('.dub-start'), toggle: el('.dub-toggle'), revoice: el('.dub-revoice'),
+      delete: el('.dub-delete'), note: el('.dub-note'), err: el('.dub-err'),
+    };
+    this.dub.start.addEventListener('click', () => h.onDubStart('continue'));
+    this.dub.revoice.addEventListener('click', () => h.onDubStart('revoice'));
+    this.dub.toggle.addEventListener('click', () => h.onDubToggle());
+    this.dub.delete.addEventListener('click', () => h.onDubDelete());
     this.actionBtn.addEventListener('click', () => this.action && h.onAction(this.action));
     this.toggleBtn.addEventListener('click', () => h.onToggleOverlay());
     this.optsBtn.addEventListener('click', () => h.onOpenOptions());
@@ -107,5 +129,23 @@ export class Controls {
     show(this.optsBtn, /API key|cấu hình|backend/i.test(errText));
     show(this.toggleBtn, overlay.hasCues);
     this.toggleBtn.textContent = overlay.enabled ? 'Tắt phụ đề VI' : 'Bật phụ đề VI';
+  }
+
+  /** Thanh lồng tiếng. `busy`: đang chờ trả lời cho thao tác vừa bấm. */
+  renderDub(s: DubUiState | null, play: { enabled: boolean; blocked: boolean }, busy: boolean) {
+    const { bar, start, toggle, revoice, note, err } = this.dub;
+    const show = (el: HTMLElement, on: boolean) => el.classList.toggle('hidden', !on);
+    show(bar, s !== null);
+    if (!s) return;
+    show(start, s.start !== null);
+    start.textContent = s.start === 'resume' ? 'Làm tiếp lồng tiếng' : 'Lồng tiếng';
+    show(toggle, s.canToggle);
+    toggle.textContent = play.blocked ? 'Bấm để bật lồng tiếng' : play.enabled ? 'Tắt lồng tiếng' : 'Bật lồng tiếng';
+    show(revoice, s.revoice !== null);
+    revoice.textContent = `Tạo lại bằng giọng ${s.revoice ?? ''}`;
+    show(this.dub.delete, s.canDelete);
+    note.textContent = s.progress ?? '';
+    err.textContent = s.error ? `Lỗi: ${s.error}` : '';
+    for (const b of [start, revoice, this.dub.delete] as HTMLButtonElement[]) b.disabled = busy;
   }
 }

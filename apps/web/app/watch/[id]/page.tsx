@@ -1,13 +1,16 @@
 'use client';
 
-import type { VideoDetail } from '@yt/shared';
+import type { DubbingDetail, VideoDetail } from '@yt/shared';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { KeyGate } from '@/components/KeyGate';
 import { NOT_TRANSLATED } from '@/components/OpenLink';
 import { Viewer } from '@/components/Viewer';
-import { UnauthorizedError, fetchVideo } from '@/lib/client/api';
+import { UnauthorizedError, fetchDubbing, fetchVideo } from '@/lib/client/api';
+
+/** Lồng tiếng đang được tạo thì hỏi lại định kỳ để dùng được phần mới. */
+const DUB_POLL_MS = 5_000;
 
 function Watch() {
   const { id } = useParams<{ id: string }>();
@@ -21,6 +24,25 @@ function Watch() {
       });
   }, [id]);
 
+  const [dubbing, setDubbing] = useState<DubbingDetail | null>(null);
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let stopped = false;
+    const load = async () => {
+      // Không đọc được lồng tiếng thì vẫn xem phụ đề bình thường; lỗi key đã có màn hình riêng.
+      const d = await fetchDubbing(id).catch(() => undefined);
+      if (stopped || d === undefined) return;
+      setDubbing(d);
+      if (d?.status === 'processing') timer = setTimeout(() => void load(), DUB_POLL_MS);
+    };
+    setDubbing(null);
+    void load();
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [id]);
+
   return (
     <main className="page watch">
       <p className="back">
@@ -30,7 +52,7 @@ function Watch() {
       {video === null && <p className="error">{NOT_TRANSLATED}</p>}
       {video && (
         <>
-          <Viewer videoId={video.video_id} cues={video.cues} />
+          <Viewer videoId={video.video_id} cues={video.cues} dubbing={dubbing} />
           <h1 className="watch-title">{video.title}</h1>
           {video.channel && <p className="channel">{video.channel}</p>}
           {video.status !== 'done' && (

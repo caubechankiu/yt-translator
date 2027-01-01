@@ -63,4 +63,12 @@ describe('deriveUi', () => {
       kind: 'error',
     });
   });
+  it('đang tạo lồng tiếng: video này vẫn là "Dịch lại", video khác có ghi chú', () => {
+    const running = { kind: 'dubbing' as const, videoId: 'A', title: 't', done: 1, total: 4, startedAt: 0 };
+    expect(deriveUi({ videoId: 'A', selection: ok, video: video('done'), running })).toEqual({ kind: 'action', action: 'retranslate' });
+    expect(deriveUi({ videoId: 'B', selection: ok, video: null, running })).toMatchObject({
+      kind: 'action',
+      note: 'Đang tạo lồng tiếng cho video khác (1/4)',
+    });
+  });
 });

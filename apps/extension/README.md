@@ -35,6 +35,9 @@ Nhấp chuột phải vào icon extension → **Options** (hoặc nút "Cấu h�
 - **Cách mở ChatGPT**: `Tab nền` (mặc định). Nếu tab nền bị Chrome làm chậm/kẹt, chọn `Cửa sổ riêng thu nhỏ`.
 - Bấm **Lưu**, rồi **Kiểm tra kết nối** (kỳ vọng: "Kết nối tốt").
 
+- **URL service tạo giọng**: mặc định `http://localhost:8765` (xem `apps/tts/README.md`). Chrome không hỏi thêm quyền với `localhost`.
+- **Giọng lồng tiếng**: danh sách lấy từ service, nên cần bật service khi chọn.
+
 Đăng nhập **chatgpt.com** trên cùng profile Chrome trước khi dịch (chat tạm thời cần đăng nhập).
 
 ## Sử dụng
@@ -53,6 +56,15 @@ Nút **Tắt/Bật phụ đề VI** ẩn/hiện overlay. Mỗi lúc chỉ chạy
 Khi ChatGPT yêu cầu đăng nhập, captcha hoặc báo hết giới hạn, lượt dịch dừng và video ở trạng thái `partial`.
 Xử lý xong trên chatgpt.com rồi bấm **Dịch** để dịch tiếp các chunk còn thiếu.
 
+### Lồng tiếng
+
+Với video đã dịch xong, bật service `apps/tts` rồi bấm **Lồng tiếng**. Mỗi phần tốn 2 lượt ChatGPT (ghép câu, dịch);
+tiến độ hiện dạng `lời 5/10, giọng 3/10`. Phần nào có giọng thì nghe được phần đó.
+
+- **Làm tiếp lồng tiếng**: chạy tiếp từ bước chưa lưu, giữ giọng cũ của video.
+- **Tạo lại bằng giọng …**: hiện khi giọng đang chọn khác giọng của video; không dùng ChatGPT.
+- **Bật/Tắt lồng tiếng**: được nhớ cho các video sau. **Xóa lồng tiếng** không ảnh hưởng phụ đề; **Dịch lại** thì xóa cả hai.
+
 ## Cấu trúc
 
 | File | Vai trò |
@@ -63,7 +75,9 @@ Xử lý xong trên chatgpt.com rồi bấm **Dịch** để dịch tiếp các 
 | `entrypoints/background.ts` | Service worker: API client, mở tab ChatGPT, điều phối lượt dịch, khóa một lượt, keep-alive |
 | `src/lib/chatgpt-selectors.ts` | **Mọi selector, chuỗi nhận diện và thời gian chờ của ChatGPT** |
 | `src/lib/translator.ts` | Điều phối "Dịch"/"Dịch lại": chọn chunk, retry 3 lần, PUT sau mỗi chunk, finish |
-| `src/lib/manager.ts` | Một lượt dịch tại một thời điểm (`chrome.storage.session`), sự kiện tiến độ |
+| `src/lib/dubber.ts` | Tạo lời lồng tiếng: ghép câu, dịch, dự phòng, làm tiếp |
+| `src/lib/tts.ts` | Client gọi service `apps/tts` |
+| `src/lib/manager.ts` | Một lượt dùng ChatGPT (dịch hoặc lồng tiếng) tại một thời điểm (`chrome.storage.session`), sự kiện tiến độ |
 
 Logic thuần (parse json3, chọn track, hash, chia chunk, prompt, validate) nằm ở `packages/shared`.
 
