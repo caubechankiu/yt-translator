@@ -43,8 +43,8 @@ def test_speed_is_capped_and_next_is_late():
     assert place(3, 10, 60, end, voice=1).start == pytest.approx(end + GAP)
 
 
-def test_slow_down_is_capped():
-    assert place(0, 20, 60, None, voice=2).tempo == 0.92
+def test_speed_has_a_minimum_even_with_spare_time():
+    assert place(0, 20, 60, None, voice=2).tempo == 1.1
 
 
 def test_last_sentence_may_go_faster():

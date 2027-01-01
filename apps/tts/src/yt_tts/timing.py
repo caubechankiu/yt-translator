@@ -4,7 +4,7 @@ import re
 from dataclasses import dataclass
 
 GAP = 0.08  # khoảng cách tối thiểu giữa hai câu
-MIN_TEMPO = 0.92
+MIN_TEMPO = 1.1  # người dùng chọn: đọc ở tốc độ gốc của giọng nghe hơi chậm
 MAX_TEMPO = 1.3
 MAX_TEMPO_LAST = 1.6  # câu cuối phần, để audio không tràn sang phần sau
 SLACK_KEPT = 0.5  # phần dư không cần rải vào các chỗ ngắt

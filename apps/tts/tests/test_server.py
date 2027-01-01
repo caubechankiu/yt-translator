@@ -53,7 +53,7 @@ def test_listens_on_loopback_only(monkeypatch):
     used = {}
     monkeypatch.setenv("BACKEND_URL", "http://backend")
     monkeypatch.setenv("API_KEY", "k")
-    monkeypatch.setattr(main, "VieneuEngine", FakeEngine)
+    monkeypatch.setattr(main, "DongLaoEngine", FakeEngine)
     monkeypatch.setattr(main.uvicorn, "run", lambda app, **kw: used.update(kw))
     main.main()
     assert used["host"] == "127.0.0.1"

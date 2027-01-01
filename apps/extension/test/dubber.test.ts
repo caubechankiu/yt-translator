@@ -207,6 +207,24 @@ describe('runDubbing', () => {
     await run(ok, { voice: 'Mai Anh' });
     expect(api.dub!.voice).toBe('Hải Đăng');
   });
+
+  it('làm tiếp bằng giọng không còn trong service: chỉ cách tạo lại, không dùng ChatGPT', async () => {
+    await run((p, n) => (n === 3 ? limited : ok(p)));
+    const before = structuredClone(api.dub);
+    tts.voices.mockResolvedValue(['Giọng của tôi']);
+    const { error } = await run(ok, { voice: 'Giọng của tôi' });
+    expect(error).toContain('Hải Đăng');
+    expect(error).toContain('trang tùy chọn');
+    expect(error).toContain('Tạo lại bằng giọng');
+    expect(error).toContain('xóa lồng tiếng');
+    expect(prompts).toEqual([]);
+    expect(api.dub).toEqual(before);
+
+    // Làm đúng hướng dẫn: tạo lại bằng giọng mới rồi làm tiếp được.
+    await changeVoice(VID, 'Giọng của tôi', { api, tts: tts as never });
+    expect((await run()).error).toBeUndefined();
+    expect(api.dub!.voice).toBe('Giọng của tôi');
+  });
 });
 
 describe('changeVoice', () => {

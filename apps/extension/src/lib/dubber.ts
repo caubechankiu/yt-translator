@@ -54,12 +54,19 @@ const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e));
 class Stop extends Error {}
 
 /** Kiểm tra service và giọng trước khi làm bất cứ việc gì khác. */
-async function checkService(tts: DubberDeps['tts'], voice: string): Promise<void> {
+async function checkService(
+  tts: DubberDeps['tts'],
+  voice: string,
+  hint = 'Hãy chọn lại giọng ở trang tùy chọn.',
+): Promise<void> {
   await tts.health();
-  if (!(await tts.voices()).includes(voice)) {
-    throw new Error(`Giọng “${voice}” không có trong service. Hãy chọn lại giọng ở trang tùy chọn.`);
-  }
+  if (!(await tts.voices()).includes(voice)) throw new Error(`Giọng “${voice}” không có trong service. ${hint}`);
 }
+
+/** Làm tiếp luôn giữ giọng cũ của video, nên chỉ chọn lại giọng là chưa đủ. */
+const RESUME_VOICE_HINT =
+  'Hãy chọn giọng khác ở trang tùy chọn, rồi bấm “Tạo lại bằng giọng …” trên YouTube. ' +
+  'Nếu không có nút đó, hãy xóa lồng tiếng và tạo mới.';
 
 /**
  * Tạo lời lồng tiếng: mỗi phần một lượt ghép câu và một lượt dịch, lưu ngay sau mỗi lượt.
@@ -129,7 +136,7 @@ export async function runDubbing(job: DubJob, deps: DubberDeps): Promise<DubResu
     if (total === 0) throw new Stop('Lời gốc của video rỗng');
     const resumable = existing?.source_hash === source.source_hash && existing.total_parts === total;
     const voice = resumable ? existing.voice : job.voice;
-    await checkService(tts, voice);
+    await checkService(tts, voice, resumable ? RESUME_VOICE_HINT : undefined);
 
     await api.initDubbing(videoId, { source_hash: source.source_hash, total_parts: total, voice });
     started = true;

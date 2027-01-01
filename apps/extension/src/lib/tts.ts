@@ -1,5 +1,5 @@
 export const DEFAULT_TTS_URL = 'http://localhost:8765';
-export const DEFAULT_VOICE = 'Hải Đăng';
+export const DEFAULT_VOICE = 'Giọng của tôi';
 
 export const TTS_START_HINT =
   'Service tạo giọng chưa chạy. Mở Terminal, vào thư mục apps/tts và chạy: uv run --env-file .env yt-tts';

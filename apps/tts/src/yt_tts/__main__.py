@@ -6,7 +6,7 @@ import sys
 import uvicorn
 
 from .backend import Backend
-from .engine import VieneuEngine
+from .engine import DongLaoEngine
 from .server import create_app
 from .worker import Worker
 
@@ -21,7 +21,7 @@ def main() -> None:
         sys.exit("Thiếu BACKEND_URL hoặc API_KEY. Hãy tạo apps/tts/.env và chạy: uv run --env-file .env yt-tts")
     if not shutil.which("ffmpeg"):
         sys.exit("Không tìm thấy ffmpeg. Cài bằng: brew install ffmpeg")
-    backend, engine = Backend(url, key), VieneuEngine()
+    backend, engine = Backend(url, key), DongLaoEngine()
     worker = Worker(backend, engine)
     worker.start()
     uvicorn.run(create_app(key, backend, engine, worker), host=HOST, port=int(os.environ.get("PORT") or 8765))

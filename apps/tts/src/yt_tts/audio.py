@@ -24,6 +24,12 @@ def _ffmpeg(args: list[str], data: bytes) -> bytes:
 _RAW = ["-f", "f32le", "-ar", str(SAMPLE_RATE), "-ac", "1"]
 
 
+def read_mono(path: Path, rate: int) -> np.ndarray:
+    """Đọc tệp âm thanh bất kỳ, đổi sang mono ở tần số `rate`."""
+    raw = _ffmpeg(["-i", str(path.resolve()), "-vn", "-f", "f32le", "-ar", str(rate), "-ac", "1", "pipe:1"], b"")
+    return np.frombuffer(raw, dtype="<f4")
+
+
 def trim(wave: np.ndarray) -> np.ndarray:
     """Cắt khoảng lặng hai đầu, chừa 20 ms đầu và 50 ms cuối."""
     loud = np.flatnonzero(np.abs(wave) > 0.01)
