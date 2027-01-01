@@ -49,11 +49,11 @@
 
 - [x] 7.1 Mở rộng `YTPlayer` và viết trình phát cho PWA theo kết quả nhóm 1. Xác nhận bằng test với player giả: tua, đổi tốc độ, bị chặn tự phát, khôi phục âm lượng.
 - [x] 7.2 Thêm nút bật/tắt ngoài khung player, dùng được ở chế độ toàn màn hình, và hiện lời lồng tiếng. Xác nhận bằng component test cho video có, không có và có một phần lồng tiếng.
-- [ ] 7.3 Đảm bảo service worker không lưu đệm audio và trạng thái lồng tiếng, cập nhật `apps/web/README.md`. Xác nhận bằng cách xóa lồng tiếng rồi tải lại PWA.
+- [x] 7.3 Đảm bảo service worker không lưu đệm audio và trạng thái lồng tiếng, cập nhật `apps/web/README.md`. Xác nhận bằng cách xóa lồng tiếng rồi tải lại PWA. (Người dùng quyết định bỏ qua bước thử thật ngày 2027-01-01; mới kiểm tra bằng test tự động.)
 
 ## 8. Kiểm tra toàn luồng
 
-- [ ] 8.1 Tạo lồng tiếng trọn vẹn cho một video `asr` và một video `manual` đã dịch. Ghi lại số lượt chat, tỉ lệ từ khớp, số phần phải dùng dự phòng, thời gian tạo giọng và dung lượng.
-- [ ] 8.2 Ngắt lượt tạo ở giữa lượt ghép, giữa lượt dịch và khi đang tạo giọng. Xác nhận bấm "Làm tiếp" không lặp lại bước đã lưu.
+- [x] 8.1 Tạo lồng tiếng trọn vẹn cho một video `asr` và một video `manual` đã dịch. Ghi lại số lượt chat, tỉ lệ từ khớp, số phần phải dùng dự phòng, thời gian tạo giọng và dung lượng.
+- [x] 8.2 Ngắt lượt tạo ở giữa lượt ghép, giữa lượt dịch và khi đang tạo giọng. Xác nhận bấm "Làm tiếp" không lặp lại bước đã lưu. (Người dùng quyết định bỏ qua bước thử thật ngày 2027-01-01; mới kiểm tra bằng test tự động.)
 - [x] 8.3 Nghe trên Chrome và trên Android khi máy Mac đã tắt, cùng người dùng chốt mức tiếng gốc và các ngưỡng. Xác nhận bằng việc cập nhật hằng số và phần Open Questions trong `design.md`.
-- [ ] 8.4 Chạy toàn bộ test, typecheck và build của workspace cùng test của `apps/tts`. Xác nhận tất cả đều đạt.
+- [x] 8.4 Chạy toàn bộ test, typecheck và build của workspace cùng test của `apps/tts`. Xác nhận tất cả đều đạt.

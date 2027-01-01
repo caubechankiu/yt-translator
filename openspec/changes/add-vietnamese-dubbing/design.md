@@ -57,6 +57,20 @@ Kết quả video đầy đủ đầu tiên, `S3NO9K2mSmU`, nguồn `asr`, 5 ph�
 | Khoảng lặng dài nhất | 7.5 giây |
 | Số lượt chat | Không ghi lại được; tối thiểu 10, cộng các lần thử lại ở phần 5 |
 
+Kết quả video `manual` đầu tiên, `vFYVF7IC8Zw`, 8 phần, 3303 giây (2027-01-01, task 8.1):
+
+| Chỉ số | Kết quả |
+|---|---|
+| Từ trả về khớp lời gốc, 7 phần do ChatGPT ghép | 93.6–97.5% (ngưỡng lúc chạy: 90%) |
+| Từ gốc được giữ, 7 phần do ChatGPT ghép | 76–89% (ngưỡng 65%) |
+| Phần phải dùng dự phòng | 1/8 (phần 6: lần 1 bỏ liên tiếp 32 từ gốc; lần 2 và 3 chỉ khớp 87.3% và 89.3%) |
+| Dung lượng | 12.5 MB |
+| Khoảng lặng dài nhất | 9.4 giây |
+| Số lượt chat | 18 (tối thiểu 16, thêm 2 lần thử lại ở phần 6) |
+| Thời gian tạo giọng | Không ghi lại được |
+
+Chưa thử trên hệ thống thật, theo quyết định của người dùng (2027-01-01): ngắt rồi làm tiếp (task 8.2) và xóa lồng tiếng rồi tải lại PWA (task 7.3). Hai hành vi này mới được kiểm tra bằng test tự động. Quảng cáo thật cũng chưa được kiểm tra.
+
 ## Goals / Non-Goals
 
 **Goals:**
@@ -109,7 +123,7 @@ Phương án khác: dùng server OpenAI-compatible có sẵn của VieNeu và đ
 **Dò mốc thời gian.** Chuẩn hóa từ (chữ thường, bỏ dấu câu) rồi so khớp dãy từ trả về với dãy từ gốc bằng thuật toán tìm khối khớp dài nhất. Mốc bắt đầu của câu là thời điểm từ khớp đầu tiên của nó.
 
 Chấp nhận khi:
-- Ít nhất 90% số từ trả về khớp lời gốc.
+- Ít nhất 85% số từ trả về khớp lời gốc. Ban đầu là 90%, hạ xuống sau khi đoạn nói vấp nhiều của `vFYVF7IC8Zw` chỉ đạt 89.3%.
 - Ít nhất 65% số từ gốc (không tính từ đệm) được phủ, và không có đoạn nào bị bỏ liên tiếp quá 25 từ. Trong thử nghiệm, ChatGPT giữ 193/233 từ.
 - Mọi câu có mốc, tăng dần. Riêng câu tối đa 5 từ không dò được mốc thì gộp vào câu trước: đó thường là lời chen ngang mà ChatGPT đặt ra sau câu bị ngắt.
 
@@ -215,7 +229,7 @@ Audio đi qua API thay vì signed URL, để chỉ có một cơ chế xác th�
 - [CSP của YouTube chặn Blob URL, hoặc YouTube tự đặt lại `video.volume`] → Thử ở nhóm task đầu tiên; có phương án offscreen document.
 - [Chrome chặn hoặc hỏi quyền khi extension gọi localhost] → Thử cùng lúc với mục trên và ghi cách cấp quyền vào README.
 - [Gấp đôi lượt ChatGPT, chạm giới hạn bản free] → Lưu sau từng lượt và làm tiếp được. Nếu thường xuyên chạm giới hạn, có thể chỉ ghép những câu dài, không cần đổi dữ liệu.
-- [Các ngưỡng 90%, 65%, 25 từ dựa trên mẫu nhỏ] → Đặt thành hằng số, ghi log tỉ lệ khớp của mỗi phần, và chỉnh sau khi chạy video đầy đủ.
+- [Các ngưỡng 85%, 65%, 25 từ dựa trên mẫu nhỏ] → Đặt thành hằng số, ghi log tỉ lệ khớp của mỗi phần, và chỉnh sau khi chạy video đầy đủ.
 - [`SUPABASE_SERVICE_ROLE_KEY` có toàn quyền trên project Supabase] → Chỉ đặt trên Vercel, chỉ dùng trong code phía server, không ghi log. Người dùng nên biết điều này trước khi cấu hình.
 - [Vẫn còn khoảng lặng vài giây] → Tiếng gốc to dần lên trong khoảng lặng dài hơn 1.5 giây. Chưa thử với video thật.
 - [Service bị tắt khi extension đang tạo lời] → Lời vẫn được lưu. Bấm "Làm tiếp" để tạo phần audio còn thiếu.

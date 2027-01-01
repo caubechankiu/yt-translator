@@ -5,7 +5,7 @@ import type { Cue } from './types';
 
 // Các ngưỡng khởi đầu, lấy từ thử nghiệm nhỏ (design mục 3).
 /** Tỉ lệ tối thiểu số từ trả về khớp lời gốc. */
-export const MERGE_MIN_MATCH = 0.9;
+export const MERGE_MIN_MATCH = 0.85;
 /** Tỉ lệ tối thiểu số từ gốc (không tính từ đệm) còn được giữ. */
 export const MERGE_MIN_COVERAGE = 0.65;
 /** Số từ gốc liên tiếp (không tính từ đệm) tối đa được bỏ. */

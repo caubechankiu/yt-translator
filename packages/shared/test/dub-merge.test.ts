@@ -79,6 +79,14 @@ describe('parseMerge', () => {
       'And I feel like telling the story to a literate teenager.',
     ]);
   });
+  it('ngưỡng từ khớp: nhận 88%, từ chối 84%', () => {
+    const t = Array.from({ length: 100 }, (_, i) => `w${i}`);
+    const w = one(t.join(' '));
+    // Thay rải rác n từ bằng từ không có trong lời gốc.
+    const swap = (n: number) => t.map((x, i) => (i % 5 === 2 && i < n * 5 ? `x${i}` : x)).join(' ');
+    expect(parseMerge(w, 0, plan(w), `[1] ${swap(12)}`).ok).toBe(true);
+    expect(parseMerge(w, 0, plan(w), `[1] ${swap(16)}`)).toMatchObject({ ok: false, error: expect.stringContaining('84%') });
+  });
   it('từ chối câu không có mốc và câu trả lời rỗng', () => {
     const t = Array.from({ length: 80 }, (_, i) => `w${i}`).join(' ');
     const w = one(t);
