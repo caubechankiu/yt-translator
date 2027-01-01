@@ -6,6 +6,13 @@ export interface YTPlayer {
   getPlayerState(): number;
   playVideo(): void;
   pauseVideo(): void;
+  /** 0..100, không tính trạng thái tắt tiếng. */
+  getVolume(): number;
+  setVolume(v: number): void;
+  mute(): void;
+  unMute(): void;
+  isMuted(): boolean;
+  getPlaybackRate(): number;
   destroy(): void;
   unloadModule?(name: string): void;
 }

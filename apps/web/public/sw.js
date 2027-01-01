@@ -1,4 +1,4 @@
-// Service worker tối giản: chỉ cache app shell. Dữ liệu phụ đề (/api/*) luôn lấy từ mạng.
+// Service worker tối giản: chỉ cache app shell. Dữ liệu phụ đề, lồng tiếng và audio (/api/*) luôn lấy từ mạng.
 const VERSION = 'v1';
 const SHELL = `shell-${VERSION}`;
 const STATIC = `static-${VERSION}`;

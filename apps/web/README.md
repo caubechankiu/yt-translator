@@ -52,6 +52,18 @@ openssl rand -hex 32   # tạo API_KEY
 - `DATABASE_URL`: chuỗi kết nối transaction pooler (cổng 6543) với role `yt_app`.
 - `API_KEY`: API key cá nhân, nhập lại y hệt ở trang tùy chọn của extension và ở PWA.
 
+### Lưu audio lồng tiếng
+
+1. Supabase Dashboard → **Storage** → **New bucket**, đặt tên `dubbing`, để **Public bucket** tắt.
+2. Điền các biến:
+   - `SUPABASE_URL`: `https://<project-ref>.supabase.co`. `<project-ref>` là phần sau dấu chấm trong user của
+     `DATABASE_URL` (`yt_app.<project-ref>`), cũng là đoạn mã trong địa chỉ Dashboard: `supabase.com/dashboard/project/<project-ref>`.
+   - `SUPABASE_SERVICE_ROLE_KEY`: **Project Settings → API Keys**, lấy secret key (`sb_secret_...`) hoặc key `service_role` kiểu cũ.
+   - `DUBBING_BUCKET`: tên bucket, mặc định `dubbing`.
+
+> Key này có **toàn quyền trên cả project Supabase**, bỏ qua mọi RLS. Chỉ đặt ở `.env.local` và Vercel, không đưa vào
+> extension, PWA hay `apps/tts`. Nếu lộ, hãy tạo key mới trong Dashboard.
+
 ## 4. Chạy migration
 
 ```bash
@@ -69,7 +81,7 @@ Kiểm tra bảng đã nằm đúng schema (trong SQL Editor):
 ```sql
 select table_schema, table_name from information_schema.tables
 where table_schema in ('public', 'yt_translator') order by 1, 2;
--- Kỳ vọng: chunks, schema_migrations, videos đều thuộc yt_translator.
+-- Kỳ vọng: chunks, dubbing_parts, dubbings, schema_migrations, videos đều thuộc yt_translator.
 ```
 
 ## 5. Chạy local
@@ -85,7 +97,7 @@ Service worker chỉ đăng ký ở bản production (`pnpm build && pnpm start`
 ## 6. Deploy lên Vercel
 
 1. Import repo vào Vercel, đặt **Root Directory** = `apps/web` (Vercel tự nhận pnpm workspace).
-2. Thêm biến môi trường `DATABASE_URL` (pooler 6543) và `API_KEY` cho môi trường Production.
+2. Thêm biến môi trường `DATABASE_URL` (pooler 6543), `API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `DUBBING_BUCKET` cho môi trường Production.
 3. Deploy, rồi kiểm tra:
 
 ```bash
@@ -101,6 +113,14 @@ Mở `https://<domain>` → nhập API key → **Thêm vào màn hình chính** 
 Trên Android, sau khi cài, có thể chia sẻ link từ app YouTube sang "Phụ đề Việt". iOS không hỗ trợ Web Share Target,
 hãy dán link vào ô "Dán link YouTube".
 
+### Nghe lồng tiếng
+
+Video đã có lồng tiếng (tạo từ extension trên máy tính) sẽ có nút **Bật lồng tiếng** ngay dưới video, và ở góc trái trên
+khi toàn màn hình. Lựa chọn được nhớ trên thiết bị. Nghe được khi máy Mac đã tắt. Nếu trình duyệt chặn tự phát, nút đổi
+thành **Bấm để bật lồng tiếng**. PWA chỉ phát, không tạo, đổi giọng hay xóa lồng tiếng.
+
+Service worker không lưu đệm `/api/*`, nên lồng tiếng đã xóa sẽ biến mất ngay lần tải lại sau.
+
 ## API
 
 Mọi route yêu cầu header `x-api-key`.
@@ -111,9 +131,15 @@ Mọi route yêu cầu header `x-api-key`.
 | GET | `/api/videos` | Video có ít nhất 1 chunk, mới cập nhật đứng đầu |
 | GET | `/api/videos/:id` | Thông tin video, `chunk_indexes`, `cues` đã gộp, `contexts` (ngữ cảnh cuối mỗi chunk); 404 nếu chưa có |
 | PUT | `/api/videos/:id` | Khởi tạo/cập nhật metadata, đặt `translating` (giữ chunk đã lưu) |
-| DELETE | `/api/videos/:id/chunks` | Xóa toàn bộ chunk ("Dịch lại") |
+| DELETE | `/api/videos/:id/chunks` | Xóa toàn bộ chunk và lồng tiếng ("Dịch lại") |
 | PUT | `/api/videos/:id/chunks/:index` | Lưu/ghi đè một chunk; 400 nếu ngoài `0..total_chunks-1`; tự `done` khi đủ |
 | POST | `/api/videos/:id/finish` | `{ok, error?}` → `done` nếu đủ chunk, ngược lại `partial` + `last_error` |
+| GET | `/api/videos/:id/source` | Mọi dòng tiếng Anh đã lưu; 409 nếu video chưa `done` |
+| GET / PUT / DELETE | `/api/videos/:id/dubbing` | Đọc; khởi tạo, làm tiếp hoặc đổi giọng; xóa lồng tiếng |
+| POST | `/api/videos/:id/dubbing/finish` | `{error}` → `partial` + `last_error` |
+| PUT | `/api/videos/:id/dubbing/parts/:i/sentences` | Lưu câu tiếng Anh đã ghép |
+| GET / PUT | `/api/videos/:id/dubbing/parts/:i/script` | Đọc, lưu lời tiếng Việt |
+| GET / PUT | `/api/videos/:id/dubbing/parts/:i/audio` | Tải, lưu audio; 409 nếu `script_rev` cũ, 413 nếu quá 4 MB |
 
 ## Test
 

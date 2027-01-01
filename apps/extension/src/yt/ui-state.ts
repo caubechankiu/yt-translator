@@ -21,14 +21,19 @@ export interface UiInput {
 
 /** Trạng thái nút điều khiển theo spec `extension-overlay`. */
 export function deriveUi({ videoId, selection, video, running, localError }: UiInput): UiState {
-  if (running && running.videoId === videoId) {
+  const dubbing = running?.kind === 'dubbing';
+  if (running && !dubbing && running.videoId === videoId) {
     return { kind: 'running', done: running.done, total: running.total };
   }
   if (selection && !selection.ok) return { kind: 'skip', message: SKIP_REASON_TEXT[selection.reason] };
   if (video === undefined || selection === null) {
     return localError ? { kind: 'error', message: localError, canRetry: false } : { kind: 'loading' };
   }
-  const busyNote = running ? `Đang dịch video khác (${running.done}/${running.total})` : undefined;
+  // Tiến độ lồng tiếng của chính video này đã hiện ở thanh lồng tiếng.
+  const busyNote =
+    running && running.videoId !== videoId
+      ? `Đang ${dubbing ? 'tạo lồng tiếng cho' : 'dịch'} video khác (${running.done}/${running.total})`
+      : undefined;
   if (video?.status === 'done') return { kind: 'action', action: 'retranslate', note: busyNote, error: localError };
   if (video?.status === 'partial') {
     const saved = `Đã dịch ${video.chunk_indexes.length}/${video.total_chunks} chunk`;

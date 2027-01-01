@@ -59,12 +59,14 @@ export async function initVideo(sql: Sql, id: string, r: InitVideoRequest): Prom
   return 'translating';
 }
 
-/** Xóa toàn bộ chunk của video. Trả về số chunk đã xóa. */
-export async function deleteChunks(sql: Sql, id: string): Promise<number> {
+/** Xóa toàn bộ chunk và lồng tiếng của video. File audio do nơi gọi dọn khi `had_dubbing`. */
+export async function deleteChunks(sql: Sql, id: string): Promise<{ deleted: number; had_dubbing: boolean }> {
   return sql.begin(async (tx) => {
-    const res = await tx`delete from yt_translator.chunks where video_id = ${id}`;
+    // Khóa dòng video trước để không có lượt khởi tạo lồng tiếng nào chen vào giữa.
     await tx`update yt_translator.videos set updated_at = now() where video_id = ${id}`;
-    return res.count;
+    const dub = await tx`delete from yt_translator.dubbings where video_id = ${id}`;
+    const res = await tx`delete from yt_translator.chunks where video_id = ${id}`;
+    return { deleted: res.count, had_dubbing: dub.count > 0 };
   });
 }
 

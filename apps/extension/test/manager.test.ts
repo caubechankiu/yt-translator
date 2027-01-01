@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import type { DubJob, DubResult } from '../src/lib/dubber';
 import { TranslationManager, type RunningState, type TranslationEvent } from '../src/lib/manager';
 import type { RunResult, TranslateJob } from '../src/lib/translator';
 
@@ -23,8 +24,13 @@ function setup() {
   });
   const store = { get: async () => stored, set: async (s: RunningState | null) => void (stored = s ? { ...s } : null) };
   const abandon = vi.fn(async () => {});
-  const m = new TranslationManager({ store, run, keepAlive, emit: (e) => events.push(e), abandon });
-  return { m, run, events, keepAlive, abandon, getStored: () => stored, setStored: (s: RunningState) => (stored = s), finish: (r: RunResult) => release(r) };
+  let releaseDub!: (r: DubResult) => void;
+  const runDubbing = vi.fn((j: DubJob, onProgress: (p: { videoId: string; done: number; total: number }) => void) => {
+    onProgress({ videoId: j.videoId, done: 2, total: 9 });
+    return new Promise<DubResult>((r) => (releaseDub = r));
+  });
+  const m = new TranslationManager({ store, run, runDubbing, keepAlive, emit: (e) => events.push(e), abandon });
+  return { m, runDubbing, finishDub: (r: DubResult) => releaseDub(r), run, events, keepAlive, abandon, getStored: () => stored, setStored: (s: RunningState) => (stored = s), finish: (r: RunResult) => release(r) };
 }
 
 describe('TranslationManager', () => {
@@ -66,8 +72,39 @@ describe('TranslationManager', () => {
     const s = setup();
     s.setStored({ videoId: 'A', title: 't', done: 2, total: 5, startedAt: 0 });
     await s.m.recover();
-    expect(s.abandon).toHaveBeenCalledWith('A', expect.stringContaining('2/5'));
+    expect(s.abandon).toHaveBeenCalledWith('A', expect.stringContaining('2/5'), 'translate');
     expect(s.getStored()).toBeNull();
     expect(s.events[0]).toMatchObject({ type: 'translate:finished', videoId: 'A', status: 'partial' });
+  });
+
+  const dub = (videoId: string): DubJob => ({ videoId, title: `Video ${videoId}`, voice: 'Hải Đăng' });
+
+  it('đang tạo lời lồng tiếng thì từ chối dịch, xong thì dịch được', async () => {
+    const s = setup();
+    expect(s.m.startDubbing(dub('A'))).toEqual({ ok: true });
+    await Promise.resolve();
+    expect(s.getStored()).toMatchObject({ kind: 'dubbing', videoId: 'A', done: 2, total: 9 });
+    const r = s.m.start(job('B'), 'translate');
+    expect(!r.ok && r.error).toMatch(/lồng tiếng.*Video A.*2\/9/);
+    expect(s.run).not.toHaveBeenCalled();
+    s.finishDub({ videoId: 'A', total: 9 });
+    await s.m.idle();
+    expect(s.events.map((e) => e.type)).toEqual(['dubbing:progress', 'dubbing:finished']);
+    expect(s.m.start(job('B'), 'translate')).toEqual({ ok: true });
+  });
+
+  it('đang dịch thì từ chối tạo lời lồng tiếng', () => {
+    const s = setup();
+    s.m.start(job('A'), 'translate');
+    expect(s.m.startDubbing(dub('B')).ok).toBe(false);
+    expect(s.runDubbing).not.toHaveBeenCalled();
+  });
+
+  it('recover lượt lồng tiếng bị gián đoạn', async () => {
+    const s = setup();
+    s.setStored({ kind: 'dubbing', videoId: 'A', title: 't', done: 2, total: 5, startedAt: 0 });
+    await s.m.recover();
+    expect(s.abandon).toHaveBeenCalledWith('A', expect.stringContaining('2/5'), 'dubbing');
+    expect(s.events[0]).toMatchObject({ type: 'dubbing:finished', videoId: 'A' });
   });
 });
